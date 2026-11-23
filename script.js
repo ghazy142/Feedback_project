@@ -1101,6 +1101,15 @@ function getSelectedCourseName() {
 }
 
 
+// Session lines the trainer changed by hand in the preview.
+// Key: course + list + the generated text -> the trainer's text.
+// Kept while the page is open, so typing in other fields doesn't wipe them.
+const sessionEdits = {};
+
+function sessionEditKey(ulElement, text) {
+  return `${courseSelect.value}|${ulElement.id}|${text}`;
+}
+
 function setListContent(ulElement, items) {
   if (!ulElement || !Array.isArray(items)) return;
 
@@ -1108,11 +1117,53 @@ function setListContent(ulElement, items) {
 
   items.forEach((text) => {
     const li = document.createElement("li");
+    const key = sessionEditKey(ulElement, text);
+    const edited = Object.prototype.hasOwnProperty.call(sessionEdits, key);
 
-    li.textContent = text;
+    li.textContent = edited ? sessionEdits[key] : text;
+    li.dataset.key = key;
+    li.contentEditable = "true";
+    li.spellcheck = true;
+    li.title = "Click to edit this session";
+    if (edited) li.classList.add("edited");
+    if (edited && !sessionEdits[key].trim()) li.classList.add("empty-item");
 
     ulElement.appendChild(li);
   });
+}
+
+// Save the trainer's edits as they type
+function trackSessionEdits(ulElement) {
+  if (!ulElement) return;
+
+  ulElement.addEventListener("input", (event) => {
+    const li = event.target.closest("li");
+    if (!li || !li.dataset.key) return;
+
+    const text = li.textContent.replace(/\s+/g, " ").trim();
+    sessionEdits[li.dataset.key] = text;
+    li.classList.add("edited");
+    li.classList.toggle("empty-item", !text);
+  });
+
+  // One session = one line: Enter finishes editing instead of adding a new line
+  ulElement.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      event.target.blur();
+    }
+  });
+
+  // Paste as plain text only
+  ulElement.addEventListener("paste", (event) => {
+    event.preventDefault();
+    const text = (event.clipboardData || window.clipboardData).getData("text");
+    document.execCommand("insertText", false, text.replace(/\s+/g, " "));
+  });
+}
+
+function clearSessionEdits() {
+  Object.keys(sessionEdits).forEach((k) => delete sessionEdits[k]);
 }
 
 
@@ -1569,6 +1620,9 @@ if (resetBtn) {
       }
 
 
+      // Forget any session lines edited in the preview
+      clearSessionEdits();
+
       // Restore trainer name
       loadTrainerName();
 
@@ -1665,6 +1719,7 @@ if (downloadPdfBtn) {
       setTimeout(
         () => {
 
+          if (document.activeElement) document.activeElement.blur();
           element.classList.add("pdf-export");
 
           html2pdf()
@@ -1692,6 +1747,10 @@ if (downloadPdfBtn) {
 
 // Load saved trainer name first
 loadTrainerName();
+
+// Let trainers edit session lines directly in the preview
+trackSessionEdits(previewCovered);
+trackSessionEdits(previewNext);
 
 // Load course sections
 applyCourseSections();

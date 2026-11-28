@@ -1110,6 +1110,22 @@ function sessionEditKey(ulElement, text) {
   return `${courseSelect.value}|${ulElement.id}|${text}`;
 }
 
+// "Session 3–4: Clones. Students ..." -> coloured label + text.
+// The line's textContent stays exactly the same, so editing keeps working.
+function fillSessionLine(li, text) {
+  li.textContent = "";
+  const m = text.match(/^(Sessions?\s+[\d\s–-]+:)\s*(.*)$/s);
+  if (!m) {
+    li.textContent = text;
+    return;
+  }
+  const label = document.createElement("span");
+  label.className = "r-label";
+  label.textContent = m[1];
+  li.appendChild(label);
+  li.appendChild(document.createTextNode(" " + m[2]));
+}
+
 function setListContent(ulElement, items) {
   if (!ulElement || !Array.isArray(items)) return;
 
@@ -1120,7 +1136,7 @@ function setListContent(ulElement, items) {
     const key = sessionEditKey(ulElement, text);
     const edited = Object.prototype.hasOwnProperty.call(sessionEdits, key);
 
-    li.textContent = edited ? sessionEdits[key] : text;
+    fillSessionLine(li, edited ? sessionEdits[key] : text);
     li.dataset.key = key;
     li.contentEditable = "true";
     li.spellcheck = true;
@@ -1302,10 +1318,44 @@ function updatePreview() {
   // Student
   // -------------------------
 
+  const studentName =
+    studentNameInput.value.trim() || "[Student Name]";
+
   if (previewStudentName) {
-    previewStudentName.textContent =
-      studentNameInput.value.trim() ||
-      "[Student Name]";
+    previewStudentName.textContent = studentName;
+  }
+
+  const previewStudentMeta = document.getElementById("previewStudentMeta");
+  if (previewStudentMeta) {
+    previewStudentMeta.textContent = studentName;
+  }
+
+
+  // -------------------------
+  // Report type (title + header label)
+  // -------------------------
+
+  const isFinalReport =
+    feedbackTypeSelect && feedbackTypeSelect.value === "final";
+
+  const previewDocType = document.getElementById("previewDocType");
+  const previewReportTitle = document.getElementById("previewReportTitle");
+  const previewLead = document.getElementById("previewLead");
+
+  if (previewDocType) {
+    previewDocType.textContent =
+      isFinalReport ? "Final Course Report" : "Mid-Course Report";
+  }
+
+  if (previewReportTitle) {
+    previewReportTitle.textContent =
+      isFinalReport ? "Final Report" : "Progress Report";
+  }
+
+  if (previewLead) {
+    previewLead.textContent = isFinalReport
+      ? "Summary of the material covered, the student's progress and recommendations for the next step."
+      : "Summary of the sessions covered so far, the student's progress and what comes next.";
   }
 
 
@@ -1702,6 +1752,12 @@ if (downloadPdfBtn) {
           useCORS: true,
 
           scrollY: 0
+        },
+
+        // never split a session line, heading or signature across two pages
+        pagebreak: {
+          mode: ["css", "legacy"],
+          avoid: ["li", "h3", ".r-meta", ".signature", ".r-header", "p"]
         },
 
         jsPDF: {

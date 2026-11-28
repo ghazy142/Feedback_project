@@ -7,7 +7,7 @@
 
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap"
   />
 
   <!-- CSS -->
@@ -211,146 +211,50 @@
 
         <div id="feedback-preview">
 
-          <!-- PDF Header -->
-          <div class="pdf-header">
-            <img
-              src="./Logiscool.png"
-              alt="Logiscool logo"
-              class="logo-pdf"
-            >
+          <!-- Header -->
+          <div class="r-header">
+            <img src="./Logiscool.png" alt="Logiscool logo" class="r-logo">
+            <span class="r-doctype" id="previewDocType">Mid-Course Report</span>
           </div>
 
-          <!-- Student + Course -->
-          <p class="header-line">
-            Feedback for
+          <!-- Title -->
+          <h1 class="r-title">
+            <span id="previewReportTitle">Feedback</span>:
             <span id="previewStudentName">[Student Name]</span>
-            –
-            <span id="previewCourseName">[Course Name]</span>
-          </p>
+          </h1>
+          <p class="r-lead" id="previewLead">Summary of the sessions covered, the student's progress and recommendations.</p>
 
-          <!-- Trainer -->
-          <p class="small-muted">
-              Trainer:
-              <span id="previewTrainerName">[Trainer Name]</span>
-              <br>
-              Lessons attended:
-          
-              <span id="previewLessonsRange">[1 → 8]</span>
-
-
+          <!-- Key facts -->
+          <div class="r-meta">
+            <div><span>Student</span><b id="previewStudentMeta">[Student Name]</b></div>
+            <div><span>Course</span><b id="previewCourseName">[Course Name]</b></div>
+            <div><span>Lessons attended</span><b id="previewLessonsRange">[1 → 8]</b></div>
+            <div><span>Trainer</span><b id="previewTrainerName">[Trainer Name]</b></div>
+          </div>
 
           <!-- Overview -->
-          <h3>Overview</h3>
-
-          <p id="previewOverview">
-            (Overview will appear here…)
-          </p>
-
+          <h3 class="r-h" style="--c:#8ea111">Overview</h3>
+          <p id="previewOverview">(Overview will appear here…)</p>
 
           <!-- What We Covered -->
-          <h3>What We Covered (Sessions)</h3>
-
-          <ul id="previewCovered">
-
-            <li>
-              Session 1–2: Introduction to Scoolcode environment,
-              movement, and animation basics. Students learned to move
-              characters using events, loops, and direction blocks.
-              Movement and positioning blocks
-            </li>
-
-            <li>
-              Session 3–4: Using the Pen tool to draw geometric shapes,
-              understanding repetition and angles, and Drawing with the
-              Pen tool
-            </li>
-
-            <li>
-              Session 5: Introduction to variables — creating and updating
-              score and time counters. Conditional logic with “if–then”
-            </li>
-
-            <li>
-              Session 6: Using conditions (if/else) for decision-making
-              and reactions (like touching colors or actors). Mini project
-              combining movements, loops, and variables
-            </li>
-
-            <li>
-              Session 7: Building interactive mini-games with motion,
-              sensing, and variables.
-            </li>
-
-            <li>
-              Session 8: Mini-project: complete small game with controls,
-              scoring, and win conditions.
-            </li>
-
-          </ul>
-
+          <h3 class="r-h" style="--c:#a0154f">What We Covered</h3>
+          <ul id="previewCovered" class="r-sessions"></ul>
 
           <!-- What's Next -->
           <div id="next-section">
-
-            <h3>What’s Next (Upcoming Lessons)</h3>
-
-            <ul id="previewNext">
-
-              <li>
-                Session 9–10: Introduction to timing and countdown mechanics.
-                Students will learn how to use timers to control events,
-                delays, and game pacing. Creating games that react when
-                time runs out (win/lose conditions).
-              </li>
-
-              <li>
-                Session 11–12: Advanced use of variables — tracking multiple
-                values such as score, lives, levels, or collected items.
-              </li>
-
-              <li>
-                Session 13–14: Working with lists and storing multiple
-                pieces of information. Students practice creating
-                list-based games (like quizzes, menu systems, or item
-                storage). Understanding indexing and accessing list items.
-              </li>
-
-              <li>
-                Session 15: Mini-project: students build a full game using
-                movement, sensing, variables, and lists. This session
-                focuses on creativity and applying everything learned so far.
-              </li>
-
-              <li>
-                Session 16: Introduction to simple AI-like behavior —
-                enemies that move, chase, or react. Students learn more
-                advanced logic and conditions to make games feel more dynamic.
-              </li>
-
-              <li>
-                Session 17: Final project — students design and build their
-                own complete game from scratch. They will choose the theme,
-                mechanics, and style, and apply all core concepts learned
-                throughout the course.
-              </li>
-
-            </ul>
-
+            <h3 class="r-h" style="--c:#2fa3dc">What’s Next</h3>
+            <ul id="previewNext" class="r-sessions"></ul>
           </div>
 
-
           <!-- Coach Notes -->
-          <h3>Coach’s Notes & Recommendations</h3>
-
-          <p id="previewCoachNotes">
-            (Coach’s notes will appear here…)
-          </p>
-
+          <h3 class="r-h" style="--c:#f29a17">Coach’s Notes &amp; Recommendations</h3>
+          <p id="previewCoachNotes" class="r-notes">(Coach’s notes will appear here…)</p>
 
           <!-- Signature -->
           <div class="signature">
-              <p>Best regards,</p>
-              <p id="previewTrainerSignature">[Trainer Name]</p>
+            <p class="r-muted">Best regards,</p>
+            <p class="r-sign" id="previewTrainerSignature">[Trainer Name]</p>
+            <p class="r-muted">Logiscool UAE</p>
           </div>
 
         </div>

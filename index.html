@@ -43,6 +43,14 @@
           autocomplete="name"
         />
 
+        <!-- Trainer Title -->
+        <label for="trainerTitle">Trainer Title</label>
+        <input
+          type="text"
+          id="trainerTitle"
+          placeholder="e.g. Senior Trainer"
+        />
+
         <!-- Student Name -->
         <label for="studentName">Student Name</label>
         <input
@@ -163,20 +171,56 @@
         </div>
 
         <!-- Overview -->
-        <label for="overviewInput">Overview</label>
+        <label for="overviewInput">Overview (opening paragraph)</label>
         <textarea
           id="overviewInput"
           placeholder="Short paragraph about the student’s performance, attitude, and what they need to improve."
         ></textarea>
 
-        <!-- Coach Notes -->
-        <label for="coachNotesInput">
-          Coach’s Notes & Recommendations
-        </label>
+        <!-- Performance points -->
+        <label for="performanceInput">Performance points (one per line)</label>
+        <textarea
+          id="performanceInput"
+          rows="4"
+          placeholder="Engagement: takes an active part in class.&#10;Homework: completes most assignments.&#10;Key topics: understands loops well; needs more practice with variables."
+        ></textarea>
 
+        <!-- Level of mastery -->
+        <div class="row">
+          <div>
+            <label for="masteryScore">Level of mastery</label>
+            <select id="masteryScore">
+              <option value="">No score</option>
+              <option value="1">1 / 10</option>
+              <option value="2">2 / 10</option>
+              <option value="3">3 / 10</option>
+              <option value="4">4 / 10</option>
+              <option value="5">5 / 10</option>
+              <option value="6">6 / 10</option>
+              <option value="7">7 / 10</option>
+              <option value="8">8 / 10</option>
+              <option value="9">9 / 10</option>
+              <option value="10">10 / 10</option>
+            </select>
+          </div>
+          <div>
+            <label for="masteryComment">Score comment</label>
+            <input
+              type="text"
+              id="masteryComment"
+              placeholder="e.g. Understands new material quickly."
+            />
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <label for="coachNotesInput">
+          Recommendations (one per line)
+        </label>
         <textarea
           id="coachNotesInput"
-          placeholder="Extra comments or recommendations for home practice, focus points, etc."
+          rows="4"
+          placeholder="Next course: 212 (Blox). It will strengthen clones and signals.&#10;Home practice: rebuild one class game every week."
         ></textarea>
 
         <!-- Buttons -->
@@ -219,42 +263,58 @@
 
           <!-- Title -->
           <h1 class="r-title">
-            <span id="previewReportTitle">Feedback</span>:
+            <span id="previewReportTitle">Progress Report</span>:
             <span id="previewStudentName">[Student Name]</span>
           </h1>
-          <p class="r-lead" id="previewLead">Summary of the sessions covered, the student's progress and recommendations.</p>
+          <p class="r-lead" id="previewLead"></p>
 
           <!-- Key facts -->
           <div class="r-meta">
             <div><span>Student</span><b id="previewStudentMeta">[Student Name]</b></div>
             <div><span>Course</span><b id="previewCourseName">[Course Name]</b></div>
-            <div><span>Lessons attended</span><b id="previewLessonsRange">[1 → 8]</b></div>
+            <div><span id="previewLessonsLabel">Lessons attended</span><b id="previewLessonsRange">[1 → 8]</b></div>
             <div><span>Trainer</span><b id="previewTrainerName">[Trainer Name]</b></div>
           </div>
 
-          <!-- Overview -->
-          <h3 class="r-h" style="--c:#8ea111">Overview</h3>
-          <p id="previewOverview">(Overview will appear here…)</p>
-
-          <!-- What We Covered -->
-          <h3 class="r-h" style="--c:#a0154f">What We Covered</h3>
+          <!-- Sessions covered -->
+          <h3 class="r-h" style="--c:#a0154f" id="previewCoveredTitle">What We Covered</h3>
+          <p class="r-intro" id="previewCoveredIntro"></p>
+          <div class="r-thead"><span>Session</span><span>Topic and project</span><span class="r-skills-h">Skills practised</span></div>
           <ul id="previewCovered" class="r-sessions"></ul>
 
           <!-- What's Next -->
           <div id="next-section">
             <h3 class="r-h" style="--c:#2fa3dc">What’s Next</h3>
+            <div class="r-thead"><span>Session</span><span>Topic and project</span><span class="r-skills-h">Skills practised</span></div>
             <ul id="previewNext" class="r-sessions"></ul>
           </div>
 
-          <!-- Coach Notes -->
-          <h3 class="r-h" style="--c:#f29a17">Coach’s Notes &amp; Recommendations</h3>
-          <p id="previewCoachNotes" class="r-notes">(Coach’s notes will appear here…)</p>
+          <!-- Academic work and performance -->
+          <h3 class="r-h" style="--c:#8ea111">Academic Work and Performance</h3>
+          <p id="previewOverview">(Overview will appear here…)</p>
+          <div id="previewPoints" class="r-points"></div>
+
+          <!-- Level of mastery -->
+          <div id="mastery-section">
+            <h3 class="r-h" style="--c:#a0154f">Level of Mastery</h3>
+            <div class="r-rating">
+              <div class="r-score"><span id="previewScore">0</span><small> / 10</small></div>
+              <div class="r-bar">
+                <div class="r-cells" id="previewCells"></div>
+                <div class="r-note" id="previewMasteryComment"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommendations -->
+          <h3 class="r-h" style="--c:#2fa3dc">Conclusions and Recommendations</h3>
+          <ol id="previewRecs" class="r-recs"></ol>
 
           <!-- Signature -->
           <div class="signature">
             <p class="r-muted">Best regards,</p>
             <p class="r-sign" id="previewTrainerSignature">[Trainer Name]</p>
-            <p class="r-muted">Logiscool UAE</p>
+            <p class="r-muted" id="previewTrainerRole">Logiscool UAE</p>
           </div>
 
         </div>

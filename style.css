@@ -257,12 +257,14 @@ textarea {
 
 
 /* =========================================================
-   Report design (preview + PDF)
+   Report design (preview + PDF) – same layout as the
+   final course reports (header, key facts, session table,
+   performance points, mastery bar, numbered recommendations)
    ========================================================= */
 #feedback-preview {
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
   color: #1d2340;
   background: #fff;
 }
@@ -274,26 +276,26 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 8px;
+  padding-bottom: 12px;
   border-bottom: 1px solid #e3e5ee;
 }
 
-#feedback-preview .r-logo { height: 34px; object-fit: contain; }
+#feedback-preview .r-logo { height: 36px; object-fit: contain; }
 
 #feedback-preview .r-doctype {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.6px;
   text-transform: uppercase;
   color: #6a7090;
 }
 
 #feedback-preview .r-title {
   font-family: "Poppins", sans-serif;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.25;
-  margin: 12px 0 2px;
+  margin: 18px 0 4px;
   color: #1d2340;
 }
 
@@ -302,14 +304,14 @@ textarea {
 #feedback-preview .r-meta {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 12px 0 2px;
+  gap: 9px;
+  margin: 16px 0 4px;
 }
 
 #feedback-preview .r-meta div {
   background: #f5f6fb;
   border-radius: 10px;
-  padding: 7px 10px;
+  padding: 10px 12px;
 }
 
 #feedback-preview .r-meta span {
@@ -319,6 +321,7 @@ textarea {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: #6a7090;
+  margin-bottom: 2px;
 }
 
 #feedback-preview .r-meta b { font-size: 12.5px; font-weight: 600; }
@@ -326,59 +329,163 @@ textarea {
 #feedback-preview h3.r-h {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   font-family: "Poppins", sans-serif;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
   text-decoration: none;
-  margin: 14px 0 5px;
+  margin: 22px 0 8px;
   color: #1d2340;
 }
 
 #feedback-preview h3.r-h::before {
   content: "";
   width: 5px;
-  height: 18px;
+  height: 19px;
   border-radius: 3px;
   background: var(--c, #a0154f);
 }
 
-#feedback-preview p { margin: 0 0 6px; }
+#feedback-preview p { margin: 0 0 8px; }
+#feedback-preview .r-intro { color: #1d2340; }
+#feedback-preview #previewOverview { white-space: pre-line; }
+
+/* ---- session table ---- */
+#feedback-preview .r-thead,
+#feedback-preview ul.r-sessions li {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  column-gap: 12px;
+}
+
+#feedback-preview .r-thead.has-skills,
+#feedback-preview ul.r-sessions.has-skills li {
+  grid-template-columns: 80px 1fr 36%;
+}
+
+#feedback-preview .r-thead {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #6a7090;
+  padding: 6px 8px 7px;
+  border-bottom: 2px solid #e3e5ee;
+}
+
+#feedback-preview .r-thead .r-skills-h { display: none; }
+#feedback-preview .r-thead.has-skills .r-skills-h { display: block; }
 
 #feedback-preview ul.r-sessions {
   list-style: none;
-  margin: 0;
+  margin: 0 0 4px;
   padding: 0;
 }
 
 #feedback-preview ul.r-sessions li {
-  padding: 4px 6px;
+  padding: 9px 8px;
   margin: 0;
   border-bottom: 1px solid #eceef4;
 }
 
-#feedback-preview .r-label { font-weight: 600; color: #a0154f; }
+#feedback-preview .r-label { font-weight: 600; color: #a0154f; white-space: nowrap; }
 #previewNext .r-label { color: #2a97d1; }
+#feedback-preview .r-topic { font-weight: 600; color: #1d2340; display: block; }
+#feedback-preview .r-desc { color: #4a5070; }
+#feedback-preview .r-dot { display: none; }
+#feedback-preview .r-skills { color: #4a5070; display: none; }
+#feedback-preview ul.r-sessions.has-skills .r-skills { display: block; }
 
-#feedback-preview #previewOverview { white-space: pre-line; }
-
-#feedback-preview .r-notes {
+/* ---- performance points ---- */
+#feedback-preview .r-point {
   background: #f8f9fc;
-  border-left: 3px solid #f29a17;
+  border-left: 3px solid #b4c424;
   border-radius: 0 8px 8px 0;
-  padding: 8px 12px;
-  white-space: pre-line;
+  padding: 10px 14px;
+  margin-bottom: 8px;
 }
 
-#feedback-preview .signature { margin-top: 14px; }
+#feedback-preview .r-point b,
+#feedback-preview .r-recs b { font-weight: 600; color: #1d2340; }
+
+/* ---- level of mastery ---- */
+#feedback-preview .r-rating {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: #f5f6fb;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+#feedback-preview .r-score {
+  font-family: "Poppins", sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  color: #a0154f;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#feedback-preview .r-score small { font-size: 17px; color: #6a7090; font-weight: 600; }
+#feedback-preview .r-score * { font-family: "Poppins", sans-serif; }
+#feedback-preview .r-bar { flex: 1; }
+
+#feedback-preview .r-cells {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+#feedback-preview .r-cells i { height: 11px; border-radius: 3px; background: #dfe2ec; }
+#feedback-preview .r-cells i.on { background: linear-gradient(90deg, #a0154f, #c2185b); }
+#feedback-preview .r-note { font-size: 11.5px; color: #4a5070; }
+
+/* ---- numbered recommendations ---- */
+#feedback-preview ol.r-recs { list-style: none; counter-reset: rec; margin: 0; padding: 0; }
+
+#feedback-preview ol.r-recs li {
+  counter-increment: rec;
+  position: relative;
+  padding: 0 0 11px 38px;
+}
+
+#feedback-preview ol.r-recs li::before {
+  content: counter(rec);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #2fa3dc;
+  color: #fff;
+  font: 700 11.5px/23px "Poppins", sans-serif;
+  text-align: center;
+}
+
+#feedback-preview ol.r-recs li.r-placeholder { padding-left: 0; color: #6a7090; }
+#feedback-preview ol.r-recs li.r-placeholder::before { display: none; }
+
+/* ---- signature ---- */
+#feedback-preview .signature { margin-top: 22px; }
 #feedback-preview .signature p { margin: 0; }
 #feedback-preview .r-muted { color: #4a5070; }
 #feedback-preview .r-sign {
   font-family: "Poppins", sans-serif;
   font-weight: 700;
   font-size: 15px;
-  margin-top: 6px !important;
+  margin-top: 8px !important;
 }
+
+/* ---- editing session lines ---- */
+#feedback-preview .r-body { border-radius: 4px; outline: 1px dashed transparent; outline-offset: 3px; cursor: text; }
+#feedback-preview .r-body:hover { outline-color: #b0b0b0; }
+#feedback-preview .r-body:focus { outline: 1px solid #2b7de9; background: #f3f8ff; }
+#feedback-preview li.edited { background: #fffbe6; }
+
+#feedback-preview.pdf-export .r-body { outline: none !important; background: none !important; }
 
 @media (max-width: 700px) {
   #feedback-preview .r-meta { grid-template-columns: repeat(2, 1fr); }

@@ -1110,20 +1110,74 @@ function sessionEditKey(ulElement, text) {
   return `${courseSelect.value}|${ulElement.id}|${text}`;
 }
 
-// "Session 3–4: Clones. Students ..." -> coloured label + text.
-// The line's textContent stays exactly the same, so editing keeps working.
+// A session line is stored as plain text:
+//   "Session 3–4: Clones. Students built ..."            (2 columns)
+//   "Session 3–4: Clones. Students built ... || Skills"  (3 columns, optional)
+// It is shown as a table row: label | topic + description | skills.
+function splitSessionLine(text) {
+  let main = text, skills = "";
+  const bar = text.indexOf(" || ");
+  if (bar !== -1) { main = text.slice(0, bar); skills = text.slice(bar + 4).trim(); }
+
+  const m = main.match(/^(Sessions?\s+[\d\s–-]+?)\s*:\s*(.*)$/s);
+  const label = m ? m[1].trim() : "";
+  const body = m ? m[2] : main;
+
+  let topic = "", desc = body;
+  const dot = body.indexOf(". ");
+  if (dot > 0 && dot <= 70) { topic = body.slice(0, dot + 1); desc = body.slice(dot + 2); }
+  return { label, topic, desc, skills };
+}
+
 function fillSessionLine(li, text) {
-  li.textContent = "";
-  const m = text.match(/^(Sessions?\s+[\d\s–-]+:)\s*(.*)$/s);
-  if (!m) {
-    li.textContent = text;
-    return;
+  const { label, topic, desc, skills } = splitSessionLine(text);
+  li.innerHTML = "";
+  li.dataset.label = label;
+  li.dataset.skills = skills;
+
+  const lab = document.createElement("span");
+  lab.className = "r-label";
+  lab.textContent = label;
+
+  const body = document.createElement("div");
+  body.className = "r-body";
+  body.contentEditable = "true";
+  body.spellcheck = true;
+  body.title = "Click to edit this session";
+  if (topic) {
+    const b = document.createElement("b");
+    b.className = "r-topic";
+    // the full stop is kept in the text (so editing works) but not shown
+    b.textContent = topic.replace(/\.$/, "");
+    if (topic.endsWith(".")) {
+      const dot = document.createElement("span");
+      dot.className = "r-dot";
+      dot.textContent = ".";
+      b.appendChild(dot);
+    }
+    body.appendChild(b);
+    body.appendChild(document.createTextNode(" "));
   }
-  const label = document.createElement("span");
-  label.className = "r-label";
-  label.textContent = m[1];
-  li.appendChild(label);
-  li.appendChild(document.createTextNode(" " + m[2]));
+  const d = document.createElement("span");
+  d.className = "r-desc";
+  d.textContent = desc;
+  body.appendChild(d);
+
+  const sk = document.createElement("span");
+  sk.className = "r-skills";
+  sk.textContent = skills;
+
+  li.append(lab, body, sk);
+}
+
+// Read a row back into its stored text form
+function readSessionLine(li) {
+  const body = li.querySelector(".r-body");
+  const text = (body ? body.textContent : "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  let line = li.dataset.label ? `${li.dataset.label}: ${text}` : text;
+  if (li.dataset.skills) line += ` || ${li.dataset.skills}`;
+  return line;
 }
 
 function setListContent(ulElement, items) {
@@ -1136,16 +1190,23 @@ function setListContent(ulElement, items) {
     const key = sessionEditKey(ulElement, text);
     const edited = Object.prototype.hasOwnProperty.call(sessionEdits, key);
 
-    fillSessionLine(li, edited ? sessionEdits[key] : text);
+    fillSessionLine(li, edited && sessionEdits[key] ? sessionEdits[key] : text);
     li.dataset.key = key;
-    li.contentEditable = "true";
-    li.spellcheck = true;
-    li.title = "Click to edit this session";
     if (edited) li.classList.add("edited");
-    if (edited && !sessionEdits[key].trim()) li.classList.add("empty-item");
+    if (edited && !sessionEdits[key].trim()) {
+      li.classList.add("empty-item");
+      const body = li.querySelector(".r-body");
+      if (body) body.textContent = "";
+    }
 
     ulElement.appendChild(li);
   });
+
+  // Show the "Skills practised" column only when a course has skills
+  const hasSkills = [...ulElement.children].some((li) => li.dataset.skills);
+  ulElement.classList.toggle("has-skills", hasSkills);
+  const head = ulElement.previousElementSibling;
+  if (head && head.classList.contains("r-thead")) head.classList.toggle("has-skills", hasSkills);
 }
 
 // Save the trainer's edits as they type
@@ -1156,7 +1217,7 @@ function trackSessionEdits(ulElement) {
     const li = event.target.closest("li");
     if (!li || !li.dataset.key) return;
 
-    const text = li.textContent.replace(/\s+/g, " ").trim();
+    const text = readSessionLine(li);
     sessionEdits[li.dataset.key] = text;
     li.classList.add("edited");
     li.classList.toggle("empty-item", !text);
@@ -1294,6 +1355,115 @@ function applyCourseSections() {
 // PREVIEW
 // ============================================================
 
+// ============================================================
+// REPORT SECTIONS (performance, mastery, recommendations)
+// ============================================================
+
+const trainerTitleInput = document.getElementById("trainerTitle");
+const performanceInput = document.getElementById("performanceInput");
+const masteryScoreSelect = document.getElementById("masteryScore");
+const masteryCommentInput = document.getElementById("masteryComment");
+const TRAINER_TITLE_STORAGE_KEY = "feedbackGeneratorTrainerTitle";
+
+function loadTrainerTitle() {
+  if (!trainerTitleInput) return;
+  try { trainerTitleInput.value = localStorage.getItem(TRAINER_TITLE_STORAGE_KEY) || ""; } catch (e) {}
+}
+
+function saveTrainerTitle() {
+  if (!trainerTitleInput) return;
+  try {
+    const v = trainerTitleInput.value.trim();
+    if (v) localStorage.setItem(TRAINER_TITLE_STORAGE_KEY, v);
+    else localStorage.removeItem(TRAINER_TITLE_STORAGE_KEY);
+  } catch (e) {}
+}
+
+// Highest session number in the selected course (e.g. 16)
+function getLastSessionNumber() {
+  const cfg = coursesConfig[courseSelect.value];
+  if (!cfg) return 0;
+  let max = 0;
+  [...(cfg.covered || []), ...(cfg.next || [])].forEach((raw) => {
+    const e = parseSessionEntry(raw);
+    if (e.end && e.end > max) max = e.end;
+  });
+  return max;
+}
+
+// "Engagement: takes part in class" -> { title: "Engagement", text: "takes part in class" }
+function splitTitledLine(line) {
+  const m = line.match(/^([^:.]{2,45}):\s+(.+)$/);
+  return m ? { title: m[1].trim(), text: m[2].trim() } : { title: "", text: line.trim() };
+}
+
+function textLines(el) {
+  return el ? el.value.split("\n").map((l) => l.trim()).filter(Boolean) : [];
+}
+
+function appendTitled(parent, item) {
+  if (item.title) {
+    const b = document.createElement("b");
+    b.textContent = item.title + ":";
+    parent.appendChild(b);
+    parent.appendChild(document.createTextNode(" " + item.text));
+  } else {
+    parent.textContent = item.text;
+  }
+}
+
+function renderPerformance() {
+  const box = document.getElementById("previewPoints");
+  if (!box) return;
+  box.innerHTML = "";
+  textLines(performanceInput).forEach((line) => {
+    const div = document.createElement("div");
+    div.className = "r-point";
+    appendTitled(div, splitTitledLine(line));
+    box.appendChild(div);
+  });
+}
+
+function renderMastery() {
+  const section = document.getElementById("mastery-section");
+  if (!section) return;
+  const score = parseInt(masteryScoreSelect ? masteryScoreSelect.value : "", 10);
+  section.style.display = score ? "block" : "none";
+  if (!score) return;
+
+  document.getElementById("previewScore").textContent = score;
+  const cells = document.getElementById("previewCells");
+  cells.innerHTML = "";
+  for (let i = 1; i <= 10; i++) {
+    const c = document.createElement("i");
+    if (i <= score) c.className = "on";
+    cells.appendChild(c);
+  }
+  document.getElementById("previewMasteryComment").textContent =
+    masteryCommentInput ? masteryCommentInput.value.trim() : "";
+}
+
+function renderRecommendations() {
+  const list = document.getElementById("previewRecs");
+  if (!list) return;
+  list.innerHTML = "";
+  const lines = textLines(coachNotesInput);
+  if (!lines.length) {
+    const li = document.createElement("li");
+    li.className = "r-placeholder";
+    li.textContent = "(Recommendations will appear here…)";
+    list.appendChild(li);
+    return;
+  }
+  lines.forEach((line) => {
+    const li = document.createElement("li");
+    const div = document.createElement("div");
+    appendTitled(div, splitTitledLine(line));
+    li.appendChild(div);
+    list.appendChild(li);
+  });
+}
+
 function updatePreview() {
 
   // -------------------------
@@ -1354,8 +1524,8 @@ function updatePreview() {
 
   if (previewLead) {
     previewLead.textContent = isFinalReport
-      ? "Summary of the material covered, the student's progress and recommendations for the next step."
-      : "Summary of the sessions covered so far, the student's progress and what comes next.";
+      ? "Summary of the material covered, academic performance and recommendations for the next step."
+      : "Summary of the sessions covered so far, academic performance and what comes next.";
   }
 
 
@@ -1392,6 +1562,33 @@ function updatePreview() {
   }
 
 
+  const previewLessonsLabel = document.getElementById("previewLessonsLabel");
+  const lastSession = getLastSessionNumber();
+  const toVal = parseInt(to, 10);
+  if (isFinalReport && previewLessonsLabel && previewLessonsRange &&
+      (!to || (lastSession && toVal >= lastSession)) && (!from || from === "1")) {
+    previewLessonsLabel.textContent = "Sessions";
+    previewLessonsRange.textContent = `${lastSession || 16} (completed)`;
+  } else if (previewLessonsLabel) {
+    previewLessonsLabel.textContent = "Lessons attended";
+  }
+
+  const coveredTitle = document.getElementById("previewCoveredTitle");
+  const coveredIntro = document.getElementById("previewCoveredIntro");
+  if (coveredTitle) coveredTitle.textContent = isFinalReport ? "Course Overview" : "What We Covered";
+  if (coveredIntro) {
+    coveredIntro.textContent = isFinalReport
+      ? "These are the sessions of the course and what the students learned and built in each one."
+      : "These are the sessions covered so far and what the students learned and built in each one.";
+  }
+
+  const previewTrainerRole = document.getElementById("previewTrainerRole");
+  if (previewTrainerRole) {
+    const title = trainerTitleInput ? trainerTitleInput.value.trim() : "";
+    previewTrainerRole.textContent = title ? `${title} · Logiscool UAE` : "Logiscool UAE";
+  }
+
+
   // -------------------------
   // Overview
   // -------------------------
@@ -1408,12 +1605,9 @@ function updatePreview() {
   // Coach Notes
   // -------------------------
 
-  if (previewCoachNotes) {
-
-    previewCoachNotes.textContent =
-      coachNotesInput.value.trim() ||
-      "(Coach’s notes will appear here…)";
-  }
+  renderPerformance();
+  renderMastery();
+  renderRecommendations();
 
 
   // -------------------------
@@ -1509,6 +1703,16 @@ if (coachNotesInput) {
     "input",
     updatePreview
   );
+}
+
+
+// New report fields
+[performanceInput, masteryCommentInput].forEach((el) => {
+  if (el) el.addEventListener("input", updatePreview);
+});
+if (masteryScoreSelect) masteryScoreSelect.addEventListener("change", updatePreview);
+if (trainerTitleInput) {
+  trainerTitleInput.addEventListener("input", () => { saveTrainerTitle(); updatePreview(); });
 }
 
 
@@ -1624,7 +1828,21 @@ if (applyTemplateBtn) {
       ) {
 
         coachNotesInput.value =
-          "She is progressing well. I recommend practicing small games at home and trying to add new features like sound or extra actors to build more confidence and creativity.";
+          "Home practice: rebuild one class game every week and add a new feature, like sound or an extra level.\nConfidence: share her projects with the class to build her confidence and creativity.";
+      }
+
+      // Performance points
+      if (performanceInput && !performanceInput.value) {
+        performanceInput.value =
+          "Engagement: takes an active part in class and asks good questions.\nHomework: completes most assignments on time.\nKey topics: understands loops and events well; needs a little more practice with variables.";
+      }
+
+      // Mastery
+      if (masteryScoreSelect && !masteryScoreSelect.value) {
+        masteryScoreSelect.value = "8";
+      }
+      if (masteryCommentInput && !masteryCommentInput.value) {
+        masteryCommentInput.value = "Understands new material quickly and applies it in her own projects.";
       }
 
 
@@ -1661,6 +1879,10 @@ if (resetBtn) {
       overviewInput.value = "";
 
       coachNotesInput.value = "";
+
+      if (performanceInput) performanceInput.value = "";
+      if (masteryScoreSelect) masteryScoreSelect.value = "";
+      if (masteryCommentInput) masteryCommentInput.value = "";
 
 
       if (feedbackTypeSelect) {
@@ -1735,7 +1957,8 @@ if (downloadPdfBtn) {
 
       const opt = {
 
-        margin: 10,
+        // top, left, bottom, right (mm) – room at the bottom for the page footer
+        margin: [12, 12, 16, 12],
 
         filename:
           `feedback-${name}.pdf`,
@@ -1757,7 +1980,8 @@ if (downloadPdfBtn) {
         // never split a session line, heading or signature across two pages
         pagebreak: {
           mode: ["css", "legacy"],
-          avoid: ["li", "h3", ".r-meta", ".signature", ".r-header", "p"]
+          avoid: ["li", "h3", ".r-meta", ".signature", ".r-header", "p",
+                  ".r-point", ".r-rating", ".r-thead"]
         },
 
         jsPDF: {
@@ -1778,9 +2002,29 @@ if (downloadPdfBtn) {
           if (document.activeElement) document.activeElement.blur();
           element.classList.add("pdf-export");
 
+          const isFinalDoc = feedbackTypeSelect && feedbackTypeSelect.value === "final";
+          const footerText =
+            `Logiscool UAE · ${isFinalDoc ? "Final Course Report" : "Mid-Course Report"} · ${studentNameInput.value.trim() || "Student"}`;
+
           html2pdf()
             .set(opt)
             .from(element)
+            .toPdf()
+            .get("pdf")
+            .then((pdf) => {
+              // Footer on every page: report name + "Page X of Y"
+              const total = pdf.internal.getNumberOfPages();
+              const w = pdf.internal.pageSize.getWidth();
+              const h = pdf.internal.pageSize.getHeight();
+              for (let i = 1; i <= total; i++) {
+                pdf.setPage(i);
+                pdf.setFont("helvetica", "normal");
+                pdf.setFontSize(7.5);
+                pdf.setTextColor(138, 144, 168);
+                pdf.text(footerText, 12, h - 8);
+                pdf.text(`Page ${i} of ${total}`, w - 12, h - 8, { align: "right" });
+              }
+            })
             .save()
             .then(() => element.classList.remove("pdf-export"))
             .catch((err) => {
@@ -1803,6 +2047,8 @@ if (downloadPdfBtn) {
 
 // Load saved trainer name first
 loadTrainerName();
+
+loadTrainerTitle();
 
 // Let trainers edit session lines directly in the preview
 trackSessionEdits(previewCovered);

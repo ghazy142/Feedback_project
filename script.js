@@ -1416,7 +1416,8 @@ function renderPerformance() {
   const box = document.getElementById("previewPoints");
   if (!box) return;
   box.innerHTML = "";
-  textLines(performanceInput).forEach((line) => {
+  const picks = window.QuickPick ? window.QuickPick.points() : [];
+  picks.concat(textLines(performanceInput)).forEach((line) => {
     const div = document.createElement("div");
     div.className = "r-point";
     appendTitled(div, splitTitledLine(line));
@@ -1447,7 +1448,8 @@ function renderRecommendations() {
   const list = document.getElementById("previewRecs");
   if (!list) return;
   list.innerHTML = "";
-  const lines = textLines(coachNotesInput);
+  const picks = window.QuickPick ? window.QuickPick.recs() : [];
+  const lines = picks.concat(textLines(coachNotesInput));
   if (!lines.length) {
     const li = document.createElement("li");
     li.className = "r-placeholder";
@@ -1822,29 +1824,8 @@ if (applyTemplateBtn) {
       }
 
 
-      // Coach Notes
-      if (
-        !coachNotesInput.value
-      ) {
-
-        coachNotesInput.value =
-          "Home practice: rebuild one class game every week and add a new feature, like sound or an extra level.\nConfidence: share her projects with the class to build her confidence and creativity.";
-      }
-
-      // Performance points
-      if (performanceInput && !performanceInput.value) {
-        performanceInput.value =
-          "Engagement: takes an active part in class and asks good questions.\nHomework: completes most assignments on time.\nKey topics: understands loops and events well; needs a little more practice with variables.";
-      }
-
-      // Mastery
-      if (masteryScoreSelect && !masteryScoreSelect.value) {
-        masteryScoreSelect.value = "8";
-      }
-      if (masteryCommentInput && !masteryCommentInput.value) {
-        masteryCommentInput.value = "Understands new material quickly and applies it in her own projects.";
-      }
-
+      // Performance points, mastery and recommendations are picked
+      // as ready choices in quickpick.js
 
       applyCourseSections();
       updatePreview();

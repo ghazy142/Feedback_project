@@ -31,44 +31,57 @@
       <!-- ========================= -->
       <!-- LEFT: FORM -->
       <!-- ========================= -->
-      <div class="card">
-        <h2>Input Data</h2>
+      <form class="card builder" id="builder" autocomplete="off" onsubmit="return false">
 
-        <!-- Trainer Name -->
-        <label for="trainerName">Trainer Name</label>
-        <input
-          type="text"
-          id="trainerName"
-          placeholder="e.g. Eng. Mohamed Ghazy"
-          autocomplete="name"
-        />
+        <!-- Signed as (saved on this device) -->
+        <details class="signer" id="signer">
+          <summary>
+            <span>Signed as <b id="signerName">Eng. Mohamed Ghazy</b><span id="signerTitle"></span></span>
+            <span class="link">Change</span>
+          </summary>
+          <div class="grid-2">
+            <div>
+              <label for="trainerName">Your name</label>
+              <input type="text" id="trainerName" placeholder="e.g. Eng. Mohamed Ghazy" autocomplete="name">
+            </div>
+            <div>
+              <label for="trainerTitle">Your title</label>
+              <input type="text" id="trainerTitle" placeholder="e.g. Senior Trainer" list="titleList">
+              <datalist id="titleList">
+                <option value="Trainer"></option>
+                <option value="Senior Trainer"></option>
+                <option value="Head Trainer"></option>
+                <option value="School Manager"></option>
+              </datalist>
+            </div>
+          </div>
+          <p class="hint">Saved on this device, so you only type it once.</p>
+        </details>
 
-        <!-- Trainer Title -->
-        <label for="trainerTitle">Trainer Title</label>
-        <input
-          type="text"
-          id="trainerTitle"
-          placeholder="e.g. Senior Trainer"
-        />
+        <!-- STEP 1 -->
+        <section class="step" id="step1">
+          <h2 class="step-title"><span class="dot">1</span>Student and course</h2>
 
-        <!-- Student Name -->
-        <label for="studentName">Student Name</label>
-        <input
-          type="text"
-          id="studentName"
-          placeholder="e.g. Zeena Haque"
-        />
+          <label for="studentName">Student name</label>
+          <div class="name-row">
+            <input type="text" id="studentName" placeholder="e.g. Zeena Haque">
+            <div class="seg" role="radiogroup" aria-label="Pronoun" id="pronounSeg">
+              <button type="button" role="radio" data-value="he" aria-checked="true">He</button>
+              <button type="button" role="radio" data-value="she" aria-checked="false">She</button>
+            </div>
+          </div>
 
-        <!-- Feedback Type -->
-        <label for="feedbackType">Feedback type</label>
-        <select id="feedbackType">
-          <option value="mid">Mid-course feedback</option>
-          <option value="final">Final feedback</option>
-        </select>
+          <label>Report</label>
+          <div class="seg seg-wide" role="radiogroup" aria-label="Report type" id="typeSeg">
+            <button type="button" role="radio" data-value="mid" aria-checked="true">Mid-course</button>
+            <button type="button" role="radio" data-value="final" aria-checked="false">Final</button>
+          </div>
+          <select id="feedbackType" hidden>
+            <option value="mid">Mid-course feedback</option>
+            <option value="final">Final feedback</option>
+          </select>
 
-        <!-- Course -->
-        <label for="courseSelect">Course Name</label>
-
+          <label for="courseSelect">Course</label>
         <select id="courseSelect">
 
           <option value="101">101 - Digital Explorer</option>
@@ -147,111 +160,88 @@
 
         </select>
 
-        <!-- Lessons -->
-        <div class="row">
+          <label>Lessons attended</label>
+          <div class="lessons">
+            <input type="text" inputmode="numeric" id="lessonsFrom" placeholder="From" aria-label="Lessons from">
+            <span aria-hidden="true">to</span>
+            <input type="text" inputmode="numeric" id="lessonsTo" placeholder="To" aria-label="Lessons to">
+            <div class="quick" id="lessonQuick">
+              <button type="button" data-from="1" data-to="8">1–8</button>
+              <button type="button" data-from="9" data-to="16">9–16</button>
+              <button type="button" data-from="1" data-to="16">1–16</button>
+            </div>
+          </div>
+        </section>
 
-          <div>
-            <label for="lessonsFrom">Lessons From</label>
-            <input
-              type="text"
-              id="lessonsFrom"
-              placeholder="e.g. 1"
-            />
+        <!-- STEP 2 -->
+        <section class="step" id="step2">
+          <h2 class="step-title"><span class="dot">2</span>How did it go?</h2>
+
+          <label for="overviewStarter">Opening paragraph</label>
+          <select id="overviewStarter">
+            <option value="">Pick a ready opening…</option>
+            <option value="excellent">Excellent student</option>
+            <option value="verygood">Very good student</option>
+            <option value="good">Good, steady progress</option>
+            <option value="capable">Capable, but held back</option>
+            <option value="struggling">Finding the material hard</option>
+          </select>
+          <textarea id="overviewInput" rows="3" placeholder="Pick an opening above, then change any words you like."></textarea>
+
+          <p class="sub">Tap what fits. Tap again to remove it.</p>
+          <div id="pickRows"></div>
+
+          <div class="topics" id="topicsBox">
+            <p class="sub-title">Course topics</p>
+            <p class="sub">Tap once for <span class="key strong">✓ strong</span>, twice for <span class="key weak">↻ needs more practice</span>, a third time to clear.</p>
+            <div class="chips" id="topicsChips"></div>
           </div>
 
-          <div>
-            <label for="lessonsTo">Lessons To</label>
-            <input
-              type="text"
-              id="lessonsTo"
-              placeholder="e.g. 8"
-            />
-          </div>
+          <label for="performanceInput">Anything else? <span class="opt">(optional, one point per line)</span></label>
+          <textarea id="performanceInput" rows="2" placeholder="e.g. Teamwork: helps classmates when they get stuck."></textarea>
+        </section>
 
+        <!-- STEP 3 -->
+        <section class="step" id="step3">
+          <h2 class="step-title"><span class="dot">3</span>Level of mastery</h2>
+          <div class="mastery" role="radiogroup" aria-label="Level of mastery out of 10" id="masteryPicker"></div>
+          <div class="mastery-legend"><span>Needs support</span><span id="masteryReadout">No score</span><span>Excellent</span></div>
+          <select id="masteryScore" hidden>
+            <option value="">No score</option>
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
+          </select>
+          <label for="masteryComment">Comment under the score</label>
+          <textarea id="masteryComment" rows="2" placeholder="Filled in for you when you pick a score"></textarea>
+        </section>
+
+        <!-- STEP 4 -->
+        <section class="step" id="step4">
+          <h2 class="step-title"><span class="dot">4</span>Recommendations</h2>
+          <div id="recList" class="recs"></div>
+          <label for="coachNotesInput">Your own <span class="opt">(optional, one per line)</span></label>
+          <textarea id="coachNotesInput" rows="2" placeholder="e.g. Competition: join the Logiscool game jam next month."></textarea>
+        </section>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button class="btn primary" id="downloadPdfBtn" type="button">Download PDF</button>
+          <button class="btn ghost" id="applyTemplateBtn" type="button">Fill example</button>
+          <button class="btn ghost" id="resetBtn" type="button">Start new</button>
         </div>
 
-        <!-- Overview -->
-        <label for="overviewInput">Overview (opening paragraph)</label>
-        <textarea
-          id="overviewInput"
-          placeholder="Short paragraph about the student’s performance, attitude, and what they need to improve."
-        ></textarea>
-
-        <!-- Performance points -->
-        <label for="performanceInput">Performance points (one per line)</label>
-        <textarea
-          id="performanceInput"
-          rows="4"
-          placeholder="Engagement: takes an active part in class.&#10;Homework: completes most assignments.&#10;Key topics: understands loops well; needs more practice with variables."
-        ></textarea>
-
-        <!-- Level of mastery -->
-        <div class="row">
-          <div>
-            <label for="masteryScore">Level of mastery</label>
-            <select id="masteryScore">
-              <option value="">No score</option>
-              <option value="1">1 / 10</option>
-              <option value="2">2 / 10</option>
-              <option value="3">3 / 10</option>
-              <option value="4">4 / 10</option>
-              <option value="5">5 / 10</option>
-              <option value="6">6 / 10</option>
-              <option value="7">7 / 10</option>
-              <option value="8">8 / 10</option>
-              <option value="9">9 / 10</option>
-              <option value="10">10 / 10</option>
-            </select>
-          </div>
-          <div>
-            <label for="masteryComment">Score comment</label>
-            <input
-              type="text"
-              id="masteryComment"
-              placeholder="e.g. Understands new material quickly."
-            />
-          </div>
-        </div>
-
-        <!-- Recommendations -->
-        <label for="coachNotesInput">
-          Recommendations (one per line)
-        </label>
-        <textarea
-          id="coachNotesInput"
-          rows="4"
-          placeholder="Next course: 212 (Blox). It will strengthen clones and signals.&#10;Home practice: rebuild one class game every week."
-        ></textarea>
-
-        <!-- Buttons -->
-        <button class="btn" id="applyTemplateBtn">
-          Fill with example text
-        </button>
-
-        <button class="btn secondary" id="resetBtn" type="button">
-          Clear
-        </button>
-
-        <hr />
-
-        <button class="btn" id="downloadPdfBtn" type="button">
-          Download as PDF
-        </button>
-
-        <p class="small-muted">
-          Tip: You can open the PDF in Word if you need a .docx version.
-        </p>
-
-      </div>
+      </form>
 
 
       <!-- ========================= -->
       <!-- RIGHT: PREVIEW -->
       <!-- ========================= -->
-      <div class="card">
+      <div class="card preview-card">
 
-        <h2>Preview</h2>
-        <p class="edit-hint">✏️ You can click any session line in the preview to edit it before downloading. Clear a line to remove it.</p>
+        <div class="preview-head">
+          <h2>Preview</h2>
+          <p class="edit-hint">Click any session line to change it. Clear a line to remove it.</p>
+        </div>
 
         <div id="feedback-preview">
 
@@ -335,7 +325,8 @@
 
 
   <!-- JS -->
-<script src="./script.js?v=2"></script>
+<script src="./script.js?v=3"></script>
+<script src="./quickpick.js?v=1"></script>
 
 </body>
 </html>
